@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo App</title>
+
+  <style>
+    body {
+      background-color: #f9fbfe;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .todo-user-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .button {
+      background-color: #4c63b6;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      padding: 10px 20px;
+      margin-top: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .button:hover {
+      background-color: #3a4c9a;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    li {
+      background-color: #e6f6ff;
+      margin-bottom: 10px;
+      border-left: 5px solid #096f92;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .checkbox-label {
+      flex: 1;
+      margin-left: 10px;
+      font-size: 16px;
+    }
+
+    .checked {
+      text-decoration: line-through;
+      color: #888;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: red;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .delete-btn:hover {
+      color: darkred;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Todo App</h1>
+    <input type="text" id="todoUserInput" class="todo-user-input" placeholder="Enter a new task..." />
+    <button class="button" id="addTodoButton">Add</button>
+    <ul id="todoItemsContainer"></ul>
+    <button class="button" id="saveTodoButton">Save</button>
+  </div>
+
+  <script>
+    const todoItemsContainer = document.getElementById("todoItemsContainer");
+    const addTodoButton = document.getElementById("addTodoButton");
+    const saveTodoButton = document.getElementById("saveTodoButton");
+
+    function getTodoListFromLocalStorage() {
+      const stored = localStorage.getItem("todoList");
+      return stored ? JSON.parse(stored) : [];
+    }
+
+    let todoList = getTodoListFromLocalStorage();
+    let todosCount = todoList.length;
+
+    function saveTodos() {
+      localStorage.setItem("todoList", JSON.stringify(todoList));
+      alert("Tasks saved successfully!");
+    }
+
+    function addTodo() {
+      const input = document.getElementById("todoUserInput");
+      const text = input.value.trim();
+
+      if (text === "") {
+        alert("Please enter a valid task!");
+        return;
+      }
+
+      todosCount++;
+      const newTodo = {
+        text: text,
+        id: todosCount,
+        isChecked: false
+      };
+
+      todoList.push(newTodo);
+      createTodoElement(newTodo);
+      input.value = "";
+    }
+
+    function toggleTodoStatus(id) {
+      const label = document.getElementById("label" + id);
+      label.classList.toggle("checked");
+
+      const index = todoList.findIndex(t => t.id === id);
+      todoList[index].isChecked = !todoList[index].isChecked;
+    }
+
+    function deleteTodo(id) {
+      const item = document.getElementById("todo" + id);
+      todoItemsContainer.removeChild(item);
+
+      todoList = todoList.filter(t => t.id !== id);
+    }
+
+    function createTodoElement(todo) {
+      const li = document.createElement("li");
+      li.id = "todo" + todo.id;
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = todo.isChecked;
+      checkbox.onclick = () => toggleTodoStatus(todo.id);
+
+      const label = document.createElement("label");
+      label.id = "label" + todo.id;
+      label.className = "checkbox-label";
+      label.textContent = todo.text;
+      if (todo.isChecked) label.classList.add("checked");
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "delete-btn";
+      delBtn.textContent = "✖";
+      delBtn.onclick = () => deleteTodo(todo.id);
+
+      li.appendChild(checkbox);
+      li.appendChild(label);
+      li.appendChild(delBtn);
+
+      todoItemsContainer.appendChild(li);
+    }
+
+    addTodoButton.onclick = addTodo;
+    saveTodoButton.onclick = saveTodos;
+
+    todoList.forEach(createTodoElement);
+  </script>
+</body>
+</html>
